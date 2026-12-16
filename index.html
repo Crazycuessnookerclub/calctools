@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Free online calculators and converters — age, BMI, loan EMI, percentage, compound interest, unit converter, GPA, tip, discount and more. Fast, accurate, no sign-up.">
+<link rel="icon" href="data:,">
+<title>CalcTools — Free Online Calculators & Converters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef2f5; --ink:#0f1e2e; --muted:#5b6b7c; --line:#dde4ea;
+  --accent:#0e7a6b; --accent-ink:#ffffff; --accent-soft:#e0f2ee; --amber:#d97706; --amber-soft:#fef3c7;
+  --red:#dc2626; --blue:#2563eb; --violet:#6d28d9;
+  --radius:18px; --shadow:0 10px 30px rgba(15,30,46,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c141d; --surface:#14222f; --surface2:#1a2c3d; --ink:#e8eef3; --muted:#9aabb9; --line:#26394c; --accent:#2dd4bf; --accent-ink:#04211c; --accent-soft:#123a34; --amber-soft:#3a2e12; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55}
+h1,h2,h3,.font-d{font-family:Outfit,Inter,sans-serif}
+.mono{font-family:"JetBrains Mono",monospace}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);max-width:640px;margin:0;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600}
+.stat b{color:var(--accent)}
+.searchbar{margin:22px 0 14px;display:flex;gap:10px}
+.searchbar input{flex:1;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;outline:none}
+.searchbar input:focus{border-color:var(--accent)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.pill{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px}
+.pill.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:left;cursor:pointer;width:100%;color:var(--ink);transition:border-color .15s, transform .15s}
+.card:hover{border-color:var(--accent)}
+.card .ic{width:46px;height:46px;border-radius:13px;background:var(--accent-soft);display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.card h3{margin:0 0 5px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.card .tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+/* Workspace */
+.workspace{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:none}
+.workspace.open{display:block}
+.ws-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.ws-head h2{margin:0;font-size:21px}
+.ws-head p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.close-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer;flex-shrink:0}
+.panel{display:none;padding:20px}
+.panel.active{display:block}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--muted)}
+input,select{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;min-height:46px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field{margin-bottom:14px}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;padding:13px 20px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;min-height:48px;width:100%}
+.btn.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.result{margin-top:18px;background:var(--accent-soft);border-radius:16px;padding:18px;display:none}
+.result.show{display:block}
+.result .big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,4vw,34px);font-weight:700;line-height:1.1}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.rbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rbox small{display:block;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.rbox strong{font-size:17px}
+/* Standard calc */
+.calc-display{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px;text-align:right;min-height:96px}
+.calc-display .expr{color:var(--muted);font-size:14px;min-height:20px;word-break:break-all}
+.calc-display .val{font-family:"JetBrains Mono",monospace;font-size:36px;font-weight:700;word-break:break-all}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.ckey{padding:16px 6px;border-radius:13px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer;min-height:54px}
+.ckey.op{background:var(--accent-soft);color:var(--accent)}
+.ckey.eq{background:var(--accent);color:var(--accent-ink)}
+.ckey:active{transform:scale(.97)}
+.sci-row{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:9px}
+.sci-row .ckey{font-size:13px;padding:11px 4px;min-height:42px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.bar{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+.seo{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seo article,.faq{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.seo h2,.faq h2{margin-top:0;font-size:20px}
+.seo p,.faq p{color:var(--muted);font-size:14.5px}
+.faq{margin-top:16px}
+.faq details{border-top:1px solid var(--line);padding:12px 0}
+.faq summary{font-weight:600;cursor:pointer;min-height:36px;display:flex;align-items:center}
+footer{margin-top:36px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+.hidden-card{display:none!important}
+@media(max-width:640px){ .row,.row3,.seo{grid-template-columns:1fr} .grid{grid-template-columns:1fr 1fr} .card{padding:14px} .calc-display .val{font-size:28px} }
+@media(max-width:400px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero">
+    <h1>Every calculator you need.<br><span>One fast, free page.</span></h1>
+    <p>Age, BMI, loan EMI, percentages, compound interest, unit conversions and everyday maths — worked out instantly in your browser. No sign-up, no ads blocking the answer, nothing leaves your device.</p>
+    <div class="stats">
+      <span class="stat"><b>12</b> tools</span>
+      <span class="stat"><b>100%</b> free</span>
+      <span class="stat"><b>0</b> sign-ups</span>
+      <span class="stat">Works on <b>any phone</b></span>
+    </div>
+  </section>
+
+  <div class="searchbar">
+    <input id="search" type="search" placeholder="Search a tool — try “loan”, “age”, “BMI”…" aria-label="Search tools">
+  </div>
+  <div class="pills" id="pills">
+    <button class="pill active" data-cat="all">All tools</button>
+    <button class="pill" data-cat="money">Money</button>
+    <button class="pill" data-cat="health">Health &amp; Dates</button>
+    <button class="pill" data-cat="math">Maths</button>
+    <button class="pill" data-cat="everyday">Everyday</button>
+  </div>
+
+  <section class="grid" id="grid"></section>
+
+  <!-- WORKSPACE -->
+  <section class="workspace" id="workspace" aria-live="polite">
+    <div class="ws-head">
+      <div><h2 id="ws-title">Tool</h2><p id="ws-sub"></p></div>
+      <button class="close-btn" id="ws-close" aria-label="Close tool">✕</button>
+    </div>
+
+    <!-- STANDARD -->
+    <div class="panel" id="panel-standard">
+      <div class="calc-display"><div class="expr" id="calc-expr"></div><div class="val" id="calc-val">0</div></div>
+      <div class="sci-row">
+        <button class="ckey" data-sci="sin">sin</button><button class="ckey" data-sci="cos">cos</button><button class="ckey" data-sci="tan">tan</button><button class="ckey" data-sci="sqrt">√</button><button class="ckey" data-sci="pow">x²</button>
+        <button class="ckey" data-sci="log">log</button><button class="ckey" data-sci="ln">ln</button><button class="ckey" data-sci="pi">π</button><button class="ckey" data-sci="fact">x!</button><button class="ckey" data-sci="inv">1/x</button>
+      </div>
+      <div class="calc-keys" id="calc-keys"></div>
+      <p style="color:var(--muted);font-size:13px">Tip: your keyboard works too — type numbers, + − × ÷, Enter for equals.</p>
+    </div>
+
+    <!-- AGE -->
+    <div class="panel" id="panel-age">
+      <div class="row">
+        <div class="field"><label>Date of birth</label><input type="date" id="age-dob"></div>
+        <div class="field"><label>Age at date</label><input type="date" id="age-to"></div>
+      </div>
+      <button class="btn" onclick="calcAge()">Calculate age</button>
+      <div class="result" id="age-result"></div>
+    </div>
+
+    <!-- BMI -->
+    <div class="panel" id="panel-bmi">
+      <div class="row3">
+        <div class="field"><label>Weight (kg)</label><input type="number" id="bmi-w" value="70" min="1"></div>
+        <div class="field"><label>Height (cm)</label><input type="number" id="bmi-h" value="170" min="50"></div>
+        <div class="field"><label>Or height (ft / in)</label><div style="display:flex;gap:8px"><input type="number" id="bmi-ft" placeholder="ft"><input type="number" id="bmi-in" placeholder="in"></div></div>
+      </div>
+      <button class="btn" onclick="calcBMI()">Calculate BMI</button>
+      <div class="result" id="bmi-result"></div>
+    </div>
+
+    <!-- LOAN -->
+    <div class="panel" id="panel-loan">
+      <div class="row3">
+        <div class="field"><label>Loan amount</label><input type="number" id="loan-p" value="25000"></div>
+        <div class="field"><label>Interest rate (% / year)</label><input type="number" id="loan-r" value="7.5" step="0.1"></div>
+        <div class="field"><label>Term (years)</label><input type="number" id="loan-y" value="5"></div>
+      </div>
+      <div class="field"><label>Currency symbol</label><select id="loan-cur"><option>$</option><option>£</option><option>€</option><option>Rs</option><option>₹</option></select></div>
+      <button class="btn" onclick="calcLoan()">Calculate monthly payment</button>
+      <div class="result" id="loan-result"></div>
+    </div>
+
+    <!-- COMPOUND -->
+    <div class="panel" id="panel-compound">
+      <div class="row">
+        <div class="field"><label>Starting amount</label><input type="number" id="ci-p" value="10000"></div>
+        <div class="field"><label>Monthly addition</label><input type="number" id="ci-m" value="200"></div>
+        <div class="field"><label>Annual return (%)</label><input type="number" id="ci-r" value="8" step="0.1"></div>
+        <div class="field"><label>Years</label><input type="number" id="ci-y" value="20"></div>
+      </div>
+      <button class="btn" onclick="calcCI()">Project growth</button>
+      <div class="result" id="ci-result"></div>
+    </div>
+
+    <!-- PERCENTAGE -->
+    <div class="panel" id="panel-percent">
+      <div class="field"><label>Mode</label><select id="pct-mode"><option value="of">What is X% of Y?</option><option value="is">X is what % of Y?</option><option value="change">Percentage increase / decrease</option></select></div>
+      <div class="row">
+        <div class="field"><label id="pct-l1">Percentage (X)</label><input type="number" id="pct-a" value="20"></div>
+        <div class="field"><label id="pct-l2">Number (Y)</label><input type="number" id="pct-b" value="150"></div>
+      </div>
+      <button class="btn" onclick="calcPct()">Calculate</button>
+      <div class="result" id="pct-result"></div>
+    </div>
+
+    <!-- UNIT -->
+    <div class="panel" id="panel-unit">
+      <div class="field"><label>Category</label><select id="unit-cat" onchange="fillUnits()"><option value="length">Length</option><option value="weight">Weight</option><option value="temp">Temperature</option><option value="area">Area</option><option value="speed">Speed</option><option value="volume">Volume</option></select></div>
+      <div class="row3">
+        <div class="field"><label>Value</label><input type="number" id="unit-v" value="1" oninput="calcUnit()"></div>
+        <div class="field"><label>From</label><select id="unit-from" onchange="calcUnit()"></select></div>
+        <div class="field"><label>To</label><select id="unit-to" onchange="calcUnit()"></select></div>
+      </div>
+      <button class="btn secondary" onclick="swapUnits()">⇅ Swap units</button>
+      <div class="result show" id="unit-result"></div>
+    </div>
+
+    <!-- DATE DIFF -->
+    <div class="panel" id="panel-datediff">
+      <div class="row">
+        <div class="field"><label>Start date</label><input type="date" id="dd-a"></div>
+        <div class="field"><label>End date</label><input type="date" id="dd-b"></div>
+      </div>
+      <button class="btn" onclick="calcDateDiff()">Count the days</button>
+      <div class="result" id="dd-result"></div>
+    </div>
+
+    <!-- TIP -->
+    <div class="panel" id="panel-tip">
+      <div class="row3">
+        <div class="field"><label>Bill total</label><input type="number" id="tip-bill" value="86"></div>
+        <div class="field"><label>Tip %</label><input type="number" id="tip-p" value="18"></div>
+        <div class="field"><label>Split between (people)</label><input type="number" id="tip-n" value="2" min="1"></div>
+      </div>
+      <button class="btn" onclick="calcTip()">Calculate tip</button>
+      <div class="result" id="tip-result"></div>
+    </div>
+
+    <!-- DISCOUNT -->
+    <div class="panel" id="panel-discount">
+      <div class="row3">
+        <div class="field"><label>Original price</label><input type="number" id="disc-p" value="120"></div>
+        <div class="field"><label>Discount %</label><input type="number" id="disc-d" value="25"></div>
+        <div class="field"><label>Sales tax % (optional)</label><input type="number" id="disc-t" value="0"></div>
+      </div>
+      <button class="btn" onclick="calcDiscount()">Calculate final price</button>
+      <div class="result" id="disc-result"></div>
+    </div>
+
+    <!-- GPA -->
+    <div class="panel" id="panel-gpa">
+      <div id="gpa-rows"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn secondary" style="flex:1" onclick="addGpaRow()">+ Add course</button><button class="btn" style="flex:2" onclick="calcGPA()">Calculate GPA</button></div>
+      <div class="result" id="gpa-result"></div>
+    </div>
+
+    <!-- TIME -->
+    <div class="panel" id="panel-time">
+      <div class="row">
+        <div class="field"><label>Start time</label><input type="time" id="time-a" value="09:30"></div>
+        <div class="field"><label>End time</label><input type="time" id="time-b" value="17:45"></div>
+      </div>
+      <button class="btn" onclick="calcTime()">Calculate duration</button>
+      <div class="result" id="time-result"></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
+      <h3 style="margin:0 0 12px">Days until a date</h3>
+      <div class="row"><div class="field"><label>Target date</label><input type="date" id="countdown-d"></div><div class="field"><label>Label (optional)</label><input type="text" id="countdown-label" placeholder="e.g. Birthday, exam, trip"></div></div>
+      <button class="btn secondary" onclick="calcCountdown()">Count days</button>
+      <div class="result" id="countdown-result"></div>
+    </div>
+  </section>
+
+  <section class="seo">
+    <article>
+      <h2>Why people use online calculators</h2>
+      <p>A loan payment, a BMI check or a quick percentage comes up in everyday life far more often than a maths exam. Doing it by hand invites small errors — especially with interest, where the compounding formula is easy to get wrong. These tools use the standard published formulas (amortisation for loans, WHO BMI ranges, compound growth) and show the working numbers, not just a single answer, so you can sanity-check the result.</p>
+      <p>Everything runs locally in your browser. Your dates of birth, weights and loan amounts are never sent anywhere.</p>
+    </article>
+    <article>
+      <h2>Formulas used here</h2>
+      <p><strong>Loan EMI:</strong> M = P × r(1+r)ⁿ ÷ ((1+r)ⁿ − 1), where r is the monthly rate.<br>
+      <strong>BMI:</strong> weight (kg) ÷ height (m)², with WHO categories.<br>
+      <strong>Compound growth:</strong> monthly compounding with monthly contributions added at month end.<br>
+      <strong>Age:</strong> calendar-accurate years, months and days — not a rough days ÷ 365.</p>
+    </article>
+  </section>
+
+  <section class="faq">
+    <h2>Common questions</h2>
+    <details><summary>Are these calculators free?</summary><p>Yes — every tool on this page is free with no sign-up and no limit on how many calculations you run.</p></details>
+    <details><summary>Is my data private?</summary><p>Yes. All maths happens in your browser on your device. Nothing you type is uploaded, stored or tracked by this page.</p></details>
+    <details><summary>How accurate is the loan calculator?</summary><p>It uses the standard amortisation formula used by banks. Your lender's exact figure can differ slightly because of fees, insurance or how they round daily interest — use this as a close planning estimate.</p></details>
+    <details><summary>What BMI range is considered healthy?</summary><p>For adults, the WHO range is 18.5 to 24.9. BMI is a screening measure only — it doesn't account for muscle mass, so treat it as a guide, not a diagnosis.</p></details>
+  </section>
+
+  <footer>
+    CalcTools — free online calculators &amp; converters.<br>
+    Results are estimates for planning and education. For medical, tax or lending decisions, confirm with a qualified professional.
+  </footer>
+</div>
+
+<script>
+var TOOLS=[
+ {id:'standard',icon:'🧮',name:'Standard & Scientific Calculator',desc:'Everyday maths plus sin, cos, log, powers and roots. Keyboard friendly.',cat:'math',tag:'Most used',sub:'Add, subtract, multiply, divide — and scientific functions'},
+ {id:'age',icon:'🎂',name:'Age Calculator',desc:'Exact age in years, months and days, total days lived and next birthday.',cat:'health',tag:'Popular',sub:'How old are you, exactly?'},
+ {id:'bmi',icon:'⚖️',name:'BMI Calculator',desc:'Body Mass Index with WHO category and your healthy weight range.',cat:'health',tag:'Health',sub:'Body Mass Index in seconds'},
+ {id:'loan',icon:'🏦',name:'Loan & EMI Calculator',desc:'Monthly payment, total interest and total cost for any loan or mortgage.',cat:'money',tag:'Finance',sub:'Monthly payment for loans & mortgages'},
+ {id:'compound',icon:'📈',name:'Compound Interest Calculator',desc:'See savings or investments grow with monthly contributions over time.',cat:'money',tag:'Finance',sub:'Watch money grow over time'},
+ {id:'percent',icon:'％',name:'Percentage Calculator',desc:'Percent of a number, what percent one number is of another, and % change.',cat:'math',tag:'Maths',sub:'Three percentage problems, solved'},
+ {id:'unit',icon:'📐',name:'Unit Converter',desc:'Length, weight, temperature, area, speed and volume — metric & imperial.',cat:'everyday',tag:'Converter',sub:'Metric ⇄ imperial, instantly'},
+ {id:'datediff',icon:'📅',name:'Date Difference Calculator',desc:'Days, weeks and months between any two dates.',cat:'health',tag:'Dates',sub:'How many days between two dates?'},
+ {id:'tip',icon:'🍽️',name:'Tip Calculator',desc:'Work out the tip and split the bill fairly between any number of people.',cat:'everyday',tag:'Everyday',sub:'Tip and split the bill fairly'},
+ {id:'discount',icon:'🏷️',name:'Discount Calculator',desc:'Sale price after % off, how much you save, and tax on top if needed.',cat:'money',tag:'Shopping',sub:'Real price after the sale discount'},
+ {id:'gpa',icon:'🎓',name:'GPA Calculator',desc:'Add your courses, credits and grades to get your GPA on a 4.0 scale.',cat:'math',tag:'Study',sub:'Your grade point average on 4.0'},
+ {id:'time',icon:'⏱️',name:'Time & Countdown Calculator',desc:'Duration between two times, plus a days-until countdown to any date.',cat:'everyday',tag:'Everyday',sub:'Durations and days-until countdowns'}
+];
+var grid=document.getElementById('grid');
+TOOLS.forEach(function(t){
+  var b=document.createElement('button'); b.className='card'; b.dataset.cat=t.cat; b.dataset.search=(t.name+' '+t.desc).toLowerCase();
+  b.innerHTML='<div class="ic">'+t.icon+'</div><h3>'+t.name+'</h3><p>'+t.desc+'</p><span class="tag">'+t.tag+' →</span>';
+  b.onclick=function(){openTool(t.id)}; grid.appendChild(b);
+});
+function openTool(id,noScroll){
+  var t=TOOLS.filter(function(x){return x.id===id})[0];
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('ws-title').textContent=t.name;
+  document.getElementById('ws-sub').textContent=t.sub;
+  var ws=document.getElementById('workspace'); ws.classList.add('open');
+  if(!noScroll) ws.scrollIntoView({behavior:'smooth',block:'start'});
+  if(id==='unit') calcUnit();
+}
+document.getElementById('ws-close').onclick=function(){document.getElementById('workspace').classList.remove('open')};
+// filters
+var activeCat='all';
+function applyFilter(){
+  var q=document.getElementById('search').value.toLowerCase().trim();
+  document.querySelectorAll('.card').forEach(function(c){
+    var okCat=(activeCat==='all'||c.dataset.cat===activeCat);
+    var okQ=(!q||c.dataset.search.indexOf(q)>-1);
+    c.classList.toggle('hidden-card',!(okCat&&okQ));
+  });
+}
+document.getElementById('search').addEventListener('input',applyFilter);
+document.getElementById('pills').addEventListener('click',function(e){
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('.pill').forEach(function(p){p.classList.remove('active')});
+  e.target.classList.add('active'); activeCat=e.target.dataset.cat; applyFilter();
+});
+function fmt(n,d){ if(d===undefined)d=2; return Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function showResult(id,html){ var el=document.getElementById(id); el.innerHTML=html; el.classList.add('show'); }
+function resultGrid(items){ var s='<div class="result-grid">'; items.forEach(function(i){s+='<div class="rbox"><small>'+i[0]+'</small><strong>'+i[1]+'</strong></div>'}); return s+'</div>'; }
+
+/* ---- Standard calculator ---- */
+var calcCur='0', calcPrev=null, calcOp=null, calcFresh=true;
+var keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='];
+var kc=document.getElementById('calc-keys');
+keys.forEach(function(k){
+  var b=document.createElement('button'); b.className='ckey'+(k==='='?' eq':(['÷','×','−','+','%'].indexOf(k)>-1?' op':'')); b.textContent=k;
+  b.onclick=function(){pressKey(k)}; kc.appendChild(b);
+});
+function renderCalc(){ document.getElementById('calc-val').textContent=calcCur; document.getElementById('calc-expr').textContent=(calcPrev!==null&&calcOp)?(calcPrev+' '+calcOp):''; }
+function compute(a,b,op){ a=parseFloat(a); b=parseFloat(b); if(op==='+')return a+b; if(op==='−')return a-b; if(op==='×')return a*b; if(op==='÷')return b===0?'Error':a/b; if(op==='%')return a*b/100; return b; }
+function pressKey(k){
+  if(k==='C'){calcCur='0';calcPrev=null;calcOp=null;calcFresh=true;}
+  else if(k==='⌫'){ calcCur=calcCur.length>1?calcCur.slice(0,-1):'0'; }
+  else if(k==='±'){ if(calcCur!=='0') calcCur=calcCur.charAt(0)==='-'?calcCur.slice(1):'-'+calcCur; }
+  else if(['+','−','×','÷','%'].indexOf(k)>-1){ if(calcPrev!==null&&calcOp&&!calcFresh){ var r=compute(calcPrev,calcCur,calcOp); calcCur=String(r);} calcPrev=calcCur; calcOp=k; calcFresh=true; }
+  else if(k==='='){ if(calcPrev!==null&&calcOp){ calcCur=String(compute(calcPrev,calcCur,calcOp)); if(calcCur.length>14) calcCur=String(parseFloat(parseFloat(calcCur).toPrecision(12))); calcPrev=null; calcOp=null; calcFresh=true; } }
+  else { if(calcFresh||calcCur==='0'||calcCur==='Error'){calcCur=k==='.'?'0.':k; calcFresh=false;} else if(k!=='.'||calcCur.indexOf('.')===-1) calcCur+=k; }
+  renderCalc();
+}
+document.querySelectorAll('[data-sci]').forEach(function(b){ b.onclick=function(){
+  var v=parseFloat(calcCur); if(isNaN(v))return; var f=b.dataset.sci, r;
+  if(f==='sin')r=Math.sin(v*Math.PI/180); else if(f==='cos')r=Math.cos(v*Math.PI/180); else if(f==='tan')r=Math.tan(v*Math.PI/180);
+  else if(f==='sqrt')r=Math.sqrt(v); else if(f==='pow')r=v*v; else if(f==='log')r=Math.log10(v); else if(f==='ln')r=Math.log(v);
+  else if(f==='pi')r=Math.PI; else if(f==='inv')r=1/v; else if(f==='fact'){ r=1; for(var i=2;i<=v;i++)r*=i; }
+  calcCur=String(parseFloat(r.toPrecision(12))); calcFresh=true; renderCalc();
+};});
+document.addEventListener('keydown',function(e){
+  if(!document.getElementById('panel-standard').classList.contains('active'))return;
+  if(/^[0-9.]$/.test(e.key))pressKey(e.key);
+  else if(e.key==='+')pressKey('+'); else if(e.key==='-')pressKey('−'); else if(e.key==='*')pressKey('×'); else if(e.key==='/'){e.preventDefault();pressKey('÷');}
+  else if(e.key==='Enter'||e.key==='=')pressKey('='); else if(e.key==='Backspace')pressKey('⌫'); else if(e.key==='Escape')pressKey('C');
+});
+
+/* ---- Age ---- */
+(function(){ var t=new Date().toISOString().slice(0,10); document.getElementById('age-to').value=t; document.getElementById('dd-b').value=t; document.getElementById('dd-a').value=t; })();
+function calcAge(){
+  var dob=document.getElementById('age-dob').value, to=document.getElementById('age-to').value||new Date().toISOString().slice(0,10);
+  if(!dob){showResult('age-result','<div class="big">Pick a date of birth first</div>');return;}
+  var d1=new Date(dob+'T00:00:00'), d2=new Date(to+'T00:00:00');
+  if(d2<d1){showResult('age-result','<div class="big">End date is before birth date</div>');return;}
+  var y=d2.getFullYear()-d1.getFullYear(), m=d2.getMonth()-d1.getMonth(), d=d2.getDate()-d1.getDate();
+  if(d<0){ m--; d+=new Date(d2.getFullYear(),d2.getMonth(),0).getDate(); }
+  if(m<0){ y--; m+=12; }
+  var totalDays=Math.floor((d2-d1)/86400000);
+  var next=new Date(d2.getFullYear(),d1.getMonth(),d1.getDate()); if(next<=d2)next.setFullYear(next.getFullYear()+1);
+  var nd=Math.ceil((next-d2)/86400000);
+  showResult('age-result','<div class="big">'+y+' years, '+m+' months, '+d+' days</div>'+resultGrid([['Total days',totalDays.toLocaleString()],['Total weeks',Math.floor(totalDays/7).toLocaleString()],['Total months',(y*12+m).toLocaleString()],['Next birthday','in '+nd+' days'],['Born on',d1.toLocaleDateString(undefined,{weekday:'long'})]]));
+}
+
+/* ---- BMI ---- */
+function calcBMI(){
+  var w=parseFloat(document.getElementById('bmi-w').value), h=parseFloat(document.getElementById('bmi-h').value);
+  var ft=parseFloat(document.getElementById('bmi-ft').value), inch=parseFloat(document.getElementById('bmi-in').value);
+  if(!isNaN(ft)){ h=((ft||0)*12+(inch||0))*2.54; }
+  if(!w||!h){showResult('bmi-result','<div class="big">Enter weight and height</div>');return;}
+  var m=h/100, bmi=w/(m*m), cat, col;
+  if(bmi<18.5){cat='Underweight';} else if(bmi<25){cat='Healthy weight';} else if(bmi<30){cat='Overweight';} else {cat='Obese';}
+  var lo=18.5*m*m, hi=24.9*m*m, pct=Math.min(100,Math.max(2,(bmi-14)/(40-14)*100));
+  showResult('bmi-result','<div class="big">BMI '+fmt(bmi,1)+' — '+cat+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin:8px 0 0;color:var(--muted);font-size:13px">Scale shown from BMI 14 to 40. Healthy range (18.5–24.9) sits in the middle.</p>'+resultGrid([['Healthy weight for your height',fmt(lo,1)+' – '+fmt(hi,1)+' kg'],['Your weight',fmt(w,1)+' kg'],['Your height',fmt(h,0)+' cm']]));
+}
+
+/* ---- Loan ---- */
+function calcLoan(){
+  var P=parseFloat(document.getElementById('loan-p').value), R=parseFloat(document.getElementById('loan-r').value), Y=parseFloat(document.getElementById('loan-y').value), cur=document.getElementById('loan-cur').value;
+  if(!P||!Y){showResult('loan-result','<div class="big">Enter amount and term</div>');return;}
+  var r=R/100/12, n=Y*12, M=r>0? P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1) : P/n;
+  var total=M*n, interest=total-P;
+  showResult('loan-result','<div class="big">'+cur+fmt(M)+' / month</div>'+resultGrid([['Total interest',cur+fmt(interest)],['Total you repay',cur+fmt(total)],['Payments',n+' monthly'],['Principal',cur+fmt(P,0)]])+'<p style="margin:10px 0 0;color:var(--muted);font-size:13px">Interest is '+fmt(interest/total*100,1)+'% of everything you repay.</p>');
+}
+
+/* ---- Compound ---- */
+function calcCI(){
+  var P=parseFloat(document.getElementById('ci-p').value)||0, add=parseFloat(document.getElementById('ci-m').value)||0, R=parseFloat(document.getElementById('ci-r').value)||0, Y=parseFloat(document.getElementById('ci-y').value)||0;
+  var r=R/100/12, bal=P, rows='';
+  for(var yr=1;yr<=Y;yr++){ for(var mo=0;mo<12;mo++){ bal=bal*(1+r)+add; } if(yr===1||yr%5===0||yr===Y) rows+='<tr><td>Year '+yr+'</td><td>'+fmt(bal,0)+'</td></tr>'; }
+  var putIn=P+add*12*Y;
+  showResult('ci-result','<div class="big">'+fmt(bal,0)+'</div><p style="margin:4px 0 0;color:var(--muted)">projected value after '+Y+' years</p>'+resultGrid([['You put in',fmt(putIn,0)],['Growth earned',fmt(bal-putIn,0)],['Growth share',fmt((bal-putIn)/bal*100,1)+'%']])+'<table style="margin-top:14px"><tr><th>Milestone</th><th>Balance</th></tr>'+rows+'</table>');
+}
+
+/* ---- Percentage ---- */
+document.getElementById('pct-mode').addEventListener('change',function(){
+  var v=this.value, l1=document.getElementById('pct-l1'), l2=document.getElementById('pct-l2');
+  if(v==='of'){l1.textContent='Percentage (X)';l2.textContent='Number (Y)';}
+  if(v==='is'){l1.textContent='Part (X)';l2.textContent='Whole (Y)';}
+  if(v==='change'){l1.textContent='Old value';l2.textContent='New value';}
+});
+function calcPct(){
+  var a=parseFloat(document.getElementById('pct-a').value), b=parseFloat(document.getElementById('pct-b').value), mode=document.getElementById('pct-mode').value, out='';
+  if(isNaN(a)||isNaN(b)||b===0){showResult('pct-result','<div class="big">Enter both numbers</div>');return;}
+  if(mode==='of') out='<div class="big">'+fmt(a*b/100)+'</div><p style="margin:4px 0 0;color:var(--muted)">'+a+'% of '+b+' is '+fmt(a*b/100)+'. The remaining '+(100-a)+'% is '+fmt(b-a*b/100)+'.</p>';
+  if(mode==='is') out='<div class="big">'+fmt(a/b*100)+'%</div><p style="margin:4px 0 0;color:var(--muted)">'+a+' is '+fmt(a/b*100)+'% of '+b+'.</p>';
+  if(mode==='change'){ var ch=(b-a)/a*100; out='<div class="big">'+(ch>=0?'+':'')+fmt(ch)+'%</div><p style="margin:4px 0 0;color:var(--muted)">From '+a+' to '+b+' is a '+(ch>=0?'increase':'decrease')+' of '+fmt(Math.abs(b-a))+'.</p>'; }
+  showResult('pct-result',out);
+}
+
+/* ---- Units ---- */
+var UNITS={
+ length:{base:'metres',u:{'Millimetres':0.001,'Centimetres':0.01,'Metres':1,'Kilometres':1000,'Inches':0.0254,'Feet':0.3048,'Yards':0.9144,'Miles':1609.344}},
+ weight:{base:'kg',u:{'Grams':0.001,'Kilograms':1,'Tonnes':1000,'Ounces':0.0283495,'Pounds':0.453592,'Stone':6.35029}},
+ area:{base:'sq m',u:{'Square metres':1,'Square feet':0.092903,'Square kilometres':1e6,'Acres':4046.86,'Hectares':10000,'Square miles':2589988}},
+ speed:{base:'m/s',u:{'km/h':0.277778,'mph':0.44704,'m/s':1,'Knots':0.514444,'ft/s':0.3048}},
+ volume:{base:'litres',u:{'Millilitres':0.001,'Litres':1,'Cubic metres':1000,'US gallons':3.78541,'US cups':0.236588,'Fluid ounces (US)':0.0295735}},
+ temp:{base:'°C',u:{'Celsius (°C)':1,'Fahrenheit (°F)':2,'Kelvin (K)':3}}
+};
+function fillUnits(){
+  var cat=document.getElementById('unit-cat').value, names=Object.keys(UNITS[cat].u);
+  var opts=names.map(function(n){return '<option>'+n+'</option>'}).join('');
+  document.getElementById('unit-from').innerHTML=opts; document.getElementById('unit-to').innerHTML=opts;
+  document.getElementById('unit-to').selectedIndex=Math.min(1,names.length-1);
+  calcUnit();
+}
+function swapUnits(){ var f=document.getElementById('unit-from'), t=document.getElementById('unit-to'); var i=f.selectedIndex; f.selectedIndex=t.selectedIndex; t.selectedIndex=i; calcUnit(); }
+function calcUnit(){
+  var cat=document.getElementById('unit-cat').value, v=parseFloat(document.getElementById('unit-v').value);
+  var from=document.getElementById('unit-from').value, to=document.getElementById('unit-to').value, res=document.getElementById('unit-result');
+  if(isNaN(v)){res.innerHTML='<div class="big">—</div>';return;}
+  var out;
+  if(cat==='temp'){
+    var c = from.indexOf('Celsius')===0? v : from.indexOf('Fahrenheit')===0? (v-32)*5/9 : v-273.15;
+    out = to.indexOf('Celsius')===0? c : to.indexOf('Fahrenheit')===0? c*9/5+32 : c+273.15;
+  } else { out=v*UNITS[cat].u[from]/UNITS[cat].u[to]; }
+  res.innerHTML='<div class="big">'+fmt(out, out!==0&&Math.abs(out)<0.01?6:4)+'</div><p style="margin:4px 0 0;color:var(--muted)">'+v+' '+from+' = '+fmt(out,6)+' '+to+'</p>';
+}
+fillUnits();
+
+/* ---- Date diff ---- */
+function calcDateDiff(){
+  var a=document.getElementById('dd-a').value, b=document.getElementById('dd-b').value;
+  if(!a||!b){showResult('dd-result','<div class="big">Pick both dates</div>');return;}
+  var d1=new Date(a+'T00:00:00'), d2=new Date(b+'T00:00:00'); if(d2<d1){var t=d1;d1=d2;d2=t;}
+  var days=Math.round((d2-d1)/86400000);
+  var y=d2.getFullYear()-d1.getFullYear(), m=d2.getMonth()-d1.getMonth(), dd=d2.getDate()-d1.getDate();
+  if(dd<0){m--; dd+=new Date(d2.getFullYear(),d2.getMonth(),0).getDate();} if(m<0){y--; m+=12;}
+  showResult('dd-result','<div class="big">'+days.toLocaleString()+' days</div>'+resultGrid([['As calendar time',y+'y '+m+'m '+dd+'d'],['Weeks',fmt(days/7,1)],['Months (avg)',fmt(days/30.44,1)],['Weekdays approx',Math.round(days*5/7).toLocaleString()]]));
+}
+
+/* ---- Tip ---- */
+function calcTip(){
+  var bill=parseFloat(document.getElementById('tip-bill').value)||0, p=parseFloat(document.getElementById('tip-p').value)||0, n=Math.max(1,parseInt(document.getElementById('tip-n').value)||1);
+  var tip=bill*p/100, total=bill+tip;
+  showResult('tip-result','<div class="big">'+fmt(total/n)+' per person</div>'+resultGrid([['Tip',fmt(tip)],['Total bill',fmt(total)],['Tip per person',fmt(tip/n)],['People',n]]));
+}
+
+/* ---- Discount ---- */
+function calcDiscount(){
+  var price=parseFloat(document.getElementById('disc-p').value)||0, d=parseFloat(document.getElementById('disc-d').value)||0, tax=parseFloat(document.getElementById('disc-t').value)||0;
+  var after=price*(1-d/100), taxAmt=after*tax/100, finalP=after+taxAmt;
+  showResult('disc-result','<div class="big">'+fmt(finalP)+'</div><p style="margin:4px 0 0;color:var(--muted)">final price'+(tax?' (including '+fmt(taxAmt)+' tax)':'')+'</p>'+resultGrid([['You save',fmt(price-after)],['Price after discount',fmt(after)],['Original',fmt(price)]]));
+}
+
+/* ---- GPA ---- */
+var GRADES={'A (4.0)':4,'A- (3.7)':3.7,'B+ (3.3)':3.3,'B (3.0)':3,'B- (2.7)':2.7,'C+ (2.3)':2.3,'C (2.0)':2,'C- (1.7)':1.7,'D+ (1.3)':1.3,'D (1.0)':1,'F (0.0)':0};
+function addGpaRow(){
+  var div=document.createElement('div'); div.className='row3'; div.style.marginBottom='10px';
+  div.innerHTML='<div><label>Course</label><input type="text" placeholder="e.g. Maths 101" class="gpa-name"></div><div><label>Credits</label><input type="number" class="gpa-cr" value="3" min="0"></div><div><label>Grade</label><select class="gpa-gr">'+Object.keys(GRADES).map(function(g){return '<option>'+g+'</option>'}).join('')+'</select></div>';
+  document.getElementById('gpa-rows').appendChild(div);
+}
+addGpaRow(); addGpaRow(); addGpaRow();
+function calcGPA(){
+  var pts=0, cr=0;
+  document.querySelectorAll('#gpa-rows > div').forEach(function(r){
+    var c=parseFloat(r.querySelector('.gpa-cr').value)||0, g=GRADES[r.querySelector('.gpa-gr').value];
+    pts+=c*g; cr+=c;
+  });
+  if(!cr){showResult('gpa-result','<div class="big">Add credits first</div>');return;}
+  var gpa=pts/cr, letter=gpa>=3.7?'Excellent — Dean\u2019s list territory':gpa>=3?'Good standing':gpa>=2?'Average — room to climb':'Below 2.0 — check your school\u2019s academic standing rules';
+  showResult('gpa-result','<div class="big">GPA '+fmt(gpa,2)+' / 4.0</div><p style="margin:4px 0 0;color:var(--muted)">'+letter+'. Based on '+cr+' total credits.</p>');
+}
+
+/* ---- Time ---- */
+function calcTime(){
+  var a=document.getElementById('time-a').value, b=document.getElementById('time-b').value;
+  if(!a||!b){showResult('time-result','<div class="big">Set both times</div>');return;}
+  var pa=a.split(':'), pb=b.split(':'); var mins=(+pb[0]*60+ +pb[1])-(+pa[0]*60+ +pa[1]); if(mins<0)mins+=1440;
+  showResult('time-result','<div class="big">'+Math.floor(mins/60)+'h '+(mins%60)+'m</div>'+resultGrid([['Total minutes',mins.toLocaleString()],['Decimal hours',fmt(mins/60)],['Crosses midnight',mins<((+pb[0]*60+ +pb[1])-(+pa[0]*60+ +pa[1]))||((+pb[0]*60+ +pb[1])<(+pa[0]*60+ +pa[1]))?'Yes':'No']]));
+}
+function calcCountdown(){
+  var d=document.getElementById('countdown-d').value, label=document.getElementById('countdown-label').value||'that date';
+  if(!d){showResult('countdown-result','<div class="big">Pick a date</div>');return;}
+  var days=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);
+  var txt=days>0?days+' days to go':days===0?'It\u2019s today!':Math.abs(days)+' days ago';
+  showResult('countdown-result','<div class="big">'+txt+'</div><p style="margin:4px 0 0;color:var(--muted)">until '+label+' — '+new Date(d+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p>');
+}
+// Open the most-used tool by default (without scrolling away from the top)
+openTool('standard', true);
+</script>
+</body>
+</html>
